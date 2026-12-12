@@ -53,6 +53,7 @@ jobs:
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
+      # Core and the lens come from npm here: publish them from the host repo first.
       - run: npm install --no-audit --no-fund
       - run: npm run build
       - run: npm run types
