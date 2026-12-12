@@ -1,0 +1,31 @@
+{
+  "name": "cartograph-addons",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Cartograph's domain add-ons: Kafka, MongoDB, CQRS and AI agent systems, each an npm package the Cartograph server loads by name.",
+  "license": "Apache-2.0",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "types": "node scripts/types.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "host": "node scripts/host.mjs"
+  },
+  "devDependencies": {
+    "@cartograph/addon-reliability": "^0.1.0",
+    "@cartograph/core": "^0.1.0",
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "fast-check": "^4.11.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
+  }
+}

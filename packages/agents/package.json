@@ -1,13 +1,31 @@
 {
   "name": "@cartograph/addon-agents",
-  "private": true,
   "version": "0.1.0",
+  "description": "AI agent systems for Cartograph: agents by pattern, models, tools, MCP servers (2026-07-28), A2A, memory, evals and tracing, with eighteen rules, agents_budget and a reliability lens adapter.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zakariahere/cartograph-addons.git",
+    "directory": "packages/agents"
+  },
+  "homepage": "https://github.com/zakariahere/cartograph-addons/tree/main/packages/agents#readme",
+  "keywords": [
+    "cartograph",
+    "cartograph-addon",
+    "software-design",
+    "architecture",
+    "agents"
+  ],
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "source": "./src/index.ts",
-      "types": "./src/index.ts",
+      "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     }
   },
@@ -15,14 +33,11 @@
     "dist",
     "src"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "peerDependencies": {
-    "@cartograph/core": "*"
-  },
-  "dependencies": {
+    "@cartograph/core": "^0.1.0",
     "zod": "^4.6.7"
-  },
-  "devDependencies": {
-    "@cartograph/addon-reliability": "*",
-    "@cartograph/core": "*"
   }
 }

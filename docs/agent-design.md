@@ -15,7 +15,7 @@ life at the end of 2026; NeMo Fabric (an execution layer for agent harnesses) an
 agent spec take over, and NAT workflow configs remain supported there. A design should outlive its
 runtime. `runtime: nat` on an agent brings NAT's defaults in; everything else stays the same.
 
-## Kinds (`packages/addon-agents`, id `agents`)
+## Kinds (`packages/agents`, id `agents`)
 
 | Kind | Is | Key props |
 | --- | --- | --- |

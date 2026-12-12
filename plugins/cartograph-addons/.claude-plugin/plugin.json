@@ -1,0 +1,5 @@
+{
+  "name": "cartograph-addons",
+  "version": "0.1.0",
+  "description": "Skills for Cartograph's domain add-ons (Kafka, MongoDB, CQRS, AI agent systems): when to reach for each kind, rule and tool. Use with the cartograph plugin, which runs the server."
+}

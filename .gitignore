@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+*.log
+.host/
+
+# Personal settings and secrets never belong in the repo.
+.env
+.env.*
+!.env.example
+*.local.json
+.claude/settings.local.json
+
+# Until @cartograph/core is on npm, scripts/host.mjs installs it from the host repo and the lockfile
+# would pin those local tarballs. Commit the lockfile with the first npm release of core.
+package-lock.json

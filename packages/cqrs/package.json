@@ -1,13 +1,31 @@
 {
   "name": "@cartograph/addon-cqrs",
-  "private": true,
   "version": "0.1.0",
+  "description": "CQRS and event-driven design for Cartograph: event-storming kinds, bridges to channels and stores, ten rules, cqrs_trace and a reliability lens adapter.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zakariahere/cartograph-addons.git",
+    "directory": "packages/cqrs"
+  },
+  "homepage": "https://github.com/zakariahere/cartograph-addons/tree/main/packages/cqrs#readme",
+  "keywords": [
+    "cartograph",
+    "cartograph-addon",
+    "software-design",
+    "architecture",
+    "cqrs"
+  ],
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "source": "./src/index.ts",
-      "types": "./src/index.ts",
+      "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     }
   },
@@ -15,14 +33,11 @@
     "dist",
     "src"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "peerDependencies": {
-    "@cartograph/core": "*"
-  },
-  "dependencies": {
+    "@cartograph/core": "^0.1.0",
     "zod": "^4.6.7"
-  },
-  "devDependencies": {
-    "@cartograph/addon-reliability": "*",
-    "@cartograph/core": "*"
   }
 }

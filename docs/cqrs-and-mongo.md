@@ -3,9 +3,9 @@
 Two more domain add-ons, both seen by the reliability lens. CQRS is the logical layer: who
 decides what, which facts it records, who reads them. MongoDB is physical: where state and read
 models live and how they are read. Kafka is the other physical layer. None of the three imports
-another. The workspace's `cartograph.json` is the only place where they meet ([add-on-packages.md](add-on-packages.md)).
+another. The workspace's `cartograph.json` is the only place where they meet ([add-on-packages.md](https://github.com/zakariahere/cartograph/blob/main/docs/add-on-packages.md)).
 
-## CQRS (`packages/addon-cqrs`, id `cqrs`)
+## CQRS (`packages/cqrs`, id `cqrs`)
 
 The kinds are the event-storming vocabulary, in its colours, so a team that knows sticky notes
 can read the board on day one. The difference is that this board is checked.
@@ -58,7 +58,7 @@ sagas they trigger and their next commands. It marks the point where the flow tu
 lists the problems on the path. With generic tools that is a dozen calls and the CQRS reasoning
 left to the reader.
 
-## MongoDB (`packages/addon-mongo`, id `mongo`)
+## MongoDB (`packages/mongo`, id `mongo`)
 
 | Kind | Is | Key props |
 | --- | --- | --- |
@@ -93,7 +93,7 @@ document size.
 
 ## What the reliability lens learned
 
-The port grew in domain-free steps only (see [reliability-lens.md](reliability-lens.md)):
+The port grew in domain-free steps only (see [reliability-lens.md](https://github.com/zakariahere/cartograph/blob/main/docs/reliability-lens.md)):
 
 - node roles `message` (commands, events, queries: flows pass through, no node check) and
   `store` (a collection: durability checked like a buffer);
