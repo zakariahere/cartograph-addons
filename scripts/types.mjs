@@ -6,7 +6,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
-const ALL = ["kafka", "mongo", "cqrs", "agents"];
+const ALL = ["kafka", "mongo", "cqrs", "agents", "adk"];
 const names = process.argv.length > 2 ? process.argv.slice(2) : ALL;
 const tsc = resolve("node_modules/typescript/bin/tsc");
 

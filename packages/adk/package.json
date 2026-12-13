@@ -1,0 +1,45 @@
+{
+  "name": "@cartograph/addon-adk",
+  "version": "0.1.0",
+  "description": "Google Agent Development Kit (ADK 2.x) for Cartograph, in ADK's own words: App and Runner, LlmAgent, Workflow graphs, template workflows, A2A, tools and toolsets, plugins, sessions, state, memory and artifacts, with sixteen rules, an agent.py export and a reliability lens adapter.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zakariahere/cartograph-addons.git",
+    "directory": "packages/adk"
+  },
+  "homepage": "https://github.com/zakariahere/cartograph-addons/tree/main/packages/adk#readme",
+  "keywords": [
+    "cartograph",
+    "cartograph-addon",
+    "software-design",
+    "architecture",
+    "agents",
+    "adk",
+    "google-adk"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@cartograph/core": "^0.1.0",
+    "zod": "^4.6.7"
+  }
+}
