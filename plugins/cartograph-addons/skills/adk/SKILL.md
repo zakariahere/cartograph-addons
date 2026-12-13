@@ -5,7 +5,11 @@ description: Design and review agents built on Google's Agent Development Kit (A
 
 # ADK design with Cartograph
 
-The diagram is the agent.py read aloud. Use ADK's names and nothing else.
+The diagram is the agent.py read aloud. Use ADK's names and nothing else. For agents on another
+framework, or a design that has not picked one, use the `agents` add-on and `agent-design`.
+
+The workspace's `cartograph.json` enables it with `"adk": {}`; give it `effects`, `reads` and
+`triggers` (full kinds of other add-ons) to let tools land as commands or topics and apps wake on events.
 
 1. Start from an `app` with one `root_agent`, and its Runner's services: a deployed App gets
    `VertexAiSessionService` or `DatabaseSessionService`, never in-memory, and `GcsArtifactService`

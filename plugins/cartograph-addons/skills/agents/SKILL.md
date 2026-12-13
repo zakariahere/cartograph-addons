@@ -8,6 +8,9 @@ description: Design and review AI agent systems with Cartograph, using NeMo Agen
 Draw decisions, not boxes. An agent without a pattern, a cap and an effect on each tool is not a
 design yet.
 
+This skill is for the vendor-neutral `agents` add-on. When the agents are built on Google's Agent
+Development Kit, use the `adk` add-on and the `adk-design` skill instead: its kinds are ADK's classes.
+
 1. Read with `model_outline` first. Pick each agent's `pattern` on purpose: `react` when each step
    depends on the last observation, `rewoo` when the steps can be planned up front (2 LLM calls
    instead of cap + 1), `router` in front of specialists, `reasoning` only on a thinking model.
