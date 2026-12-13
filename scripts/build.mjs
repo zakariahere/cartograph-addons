@@ -3,7 +3,7 @@
 //   node scripts/build.mjs [--watch]
 import { build, context } from "esbuild";
 
-const PACKAGES = ["kafka", "mongo", "cqrs", "agents"];
+const PACKAGES = ["kafka", "mongo", "cqrs", "agents", "adk"];
 const options = (name) => ({
   entryPoints: [`packages/${name}/src/index.ts`],
   outfile: `packages/${name}/dist/index.js`,

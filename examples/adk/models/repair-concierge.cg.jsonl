@@ -1,0 +1,77 @@
+{"cartograph":1,"model":"repair-concierge"}
+{"t":"group","id":"flow","name":"claim_flow (Workflow)"}
+{"t":"group","id":"models","name":"Models"}
+{"t":"group","id":"partners","name":"Partners"}
+{"t":"group","id":"quotes","name":"Quotes"}
+{"t":"group","id":"runtime","name":"App and Runner"}
+{"t":"group","id":"tools","name":"Tools"}
+{"t":"el","id":"battery-check","kind":"adk.loop_agent","name":"battery_check","group":"quotes","props":{"description":"Runs diagnostics until the battery verdict is clear"}}
+{"t":"el","id":"claim-flow","kind":"adk.workflow","name":"claim_flow","group":"flow","props":{"critical":true,"description":"Takes a repair claim from first message to payout"}}
+{"t":"el","id":"claude","kind":"adk.llm","name":"Claude Sonnet","group":"models","props":{"class":"Claude","fallback":"route to Gemini Pro","model":"claude-sonnet-4-6","timeout":"60s"}}
+{"t":"el","id":"concierge","kind":"adk.llm_agent","name":"concierge","group":"flow","props":{"description":"Greets the customer and writes down the claim","instruction":"Ask what happened to the device, find the order, write the claim down.","mode":"chat","output-key":"claim","output-schema":"Claim"}}
+{"t":"el","id":"courier","kind":"adk.mcp_toolset","name":"Courier MCP","group":"tools","props":{"connection":"StreamableHTTPConnectionParams","effect":"write","timeout":"10s","tool-count":24,"url":"https://courier.ohmstead.example/mcp"}}
+{"t":"el","id":"courier-oauth","kind":"adk.auth_credential","name":"Courier OAuth client","group":"tools","props":{"auth-type":"OAUTH2"}}
+{"t":"el","id":"diagnose","kind":"adk.llm_agent","name":"diagnose","group":"quotes","props":{"description":"Runs one diagnostic and reads the result","instruction":"Diagnose the {device_model} battery for {claim}.","output-key":"quote","reads-state":"claim, device_model"}}
+{"t":"el","id":"evals","kind":"adk.eval_set","name":"concierge.evalset.json","group":"runtime","props":{"criteria":"tool_trajectory_avg_score, response_match_score","file":"evals/concierge.evalset.json"}}
+{"t":"el","id":"exit-loop","kind":"adk.function_tool","name":"exit_loop","group":"tools","props":{"effect":"read","escalates":true}}
+{"t":"el","id":"fixit","kind":"adk.remote_a2a_agent","name":"FixIt repairs (A2A)","group":"partners","props":{"agent-card":"https://agents.fixit-repairs.example/.well-known/agent-card.json","owner":"partner","timeout":"30s"}}
+{"t":"el","id":"flash","kind":"adk.llm","name":"Gemini Flash","group":"models","props":{"class":"Gemini","model":"gemini-flash-latest","retries":2,"timeout":"30s"}}
+{"t":"el","id":"gather","kind":"adk.parallel_agent","name":"gather_quotes","group":"quotes","props":{"description":"Prices parts and labour at once"}}
+{"t":"el","id":"issue-refund","kind":"adk.function_tool","name":"issue_refund","group":"tools","props":{"critical":true,"effect":"irreversible","impl":"POST /refunds","require-confirmation":true,"timeout":"5s"}}
+{"t":"el","id":"labor-quote","kind":"adk.llm_agent","name":"labor_quote","group":"quotes","props":{"description":"Prices the labour","output-key":"quote","reads-state":"claim"}}
+{"t":"el","id":"labor-rates","kind":"adk.function_tool","name":"labor_rates","group":"tools","props":{"effect":"read","timeout":"1s"}}
+{"t":"el","id":"load-memory","kind":"adk.built_in_tool","name":"load_memory","group":"tools","props":{"tool":"load_memory"}}
+{"t":"el","id":"logging","kind":"adk.plugin","name":"LoggingPlugin","group":"runtime","props":{"class":"LoggingPlugin"}}
+{"t":"el","id":"lookup-order","kind":"adk.function_tool","name":"lookup_order","group":"tools","props":{"effect":"read","impl":"GET /orders/{id}","timeout":"2s"}}
+{"t":"el","id":"memory-bank","kind":"adk.memory_service","name":"Memory Bank","group":"runtime","props":{"class":"VertexAiMemoryBankService"}}
+{"t":"el","id":"parts-catalog","kind":"adk.openapi_toolset","name":"Parts catalog API","group":"tools","props":{"effect":"read","spec":"parts-catalog.json","tool-count":6}}
+{"t":"el","id":"parts-quote","kind":"adk.llm_agent","name":"parts_quote","group":"quotes","props":{"description":"Prices the parts","output-key":"quote","reads-state":"claim"}}
+{"t":"el","id":"payout","kind":"adk.llm_agent","name":"payout","group":"flow","props":{"description":"Pays out the quote: refund, voucher or courier pickup","instruction":"Pay out {quote} for {claim}.","mode":"single_turn","reads-state":"quote, claim"}}
+{"t":"el","id":"photos","kind":"adk.request_input","name":"Damage photos","group":"flow","props":{"message":"Please upload photos of the water damage","response-schema":"DamagePhotos"}}
+{"t":"el","id":"photos-store","kind":"adk.artifact_service","name":"Damage photos","group":"runtime","props":{"class":"InMemoryArtifactService"}}
+{"t":"el","id":"pro","kind":"adk.llm","name":"Gemini Pro","group":"models","props":{"class":"Gemini","model":"gemini-pro-latest","retries":1,"timeout":"60s"}}
+{"t":"el","id":"repair-concierge","kind":"adk.app","name":"repair_concierge","group":"runtime","props":{"compaction":"sliding-window","critical":true,"deploy":"agent-runtime","exposed":"a2a","instances":2,"resumable":true,"streaming-mode":"SSE"}}
+{"t":"el","id":"retry","kind":"adk.plugin","name":"ReflectAndRetryToolPlugin","group":"runtime","props":{"class":"ReflectAndRetryToolPlugin","max-retries":2}}
+{"t":"el","id":"run-diagnostic","kind":"adk.function_tool","name":"run_diagnostic","group":"tools","props":{"effect":"read","impl":"POST /devices/{id}/diagnostics","timeout":"20s"}}
+{"t":"el","id":"send-voucher","kind":"adk.function_tool","name":"send_voucher","group":"tools","props":{"effect":"irreversible","impl":"POST /vouchers","timeout":"5s"}}
+{"t":"el","id":"sessions","kind":"adk.session_service","name":"VertexAiSessionService","group":"runtime","props":{"class":"VertexAiSessionService"}}
+{"t":"el","id":"triage","kind":"adk.function_node","name":"triage","group":"flow","props":{"impl":"Reads claim.symptom","routes":"SCREEN, BATTERY, WATER","writes-state":"category"}}
+{"t":"el","id":"water-assessor","kind":"adk.llm_agent","name":"water_assessor","group":"flow","props":{"description":"Assesses water damage from the photos","instruction":"Assess {claim} from the photos; ask FixIt when the board is corroded.","output-key":"quote","reads-state":"claim"}}
+{"t":"el","id":"web-search","kind":"adk.built_in_tool","name":"google_search","group":"tools","props":{"tool":"google_search"}}
+{"t":"edge","id":"battery-check>adk.edge>payout","kind":"adk.edge","from":"battery-check","to":"payout"}
+{"t":"edge","id":"battery-check>adk.sub_agents>diagnose","kind":"adk.sub_agents","from":"battery-check","to":"diagnose"}
+{"t":"edge","id":"claim-flow>adk.start>concierge","kind":"adk.start","from":"claim-flow","to":"concierge"}
+{"t":"edge","id":"concierge>adk.edge>triage","kind":"adk.edge","from":"concierge","to":"triage"}
+{"t":"edge","id":"concierge>adk.model>flash","kind":"adk.model","from":"concierge","to":"flash"}
+{"t":"edge","id":"concierge>adk.tools>load-memory","kind":"adk.tools","from":"concierge","to":"load-memory"}
+{"t":"edge","id":"concierge>adk.tools>lookup-order","kind":"adk.tools","from":"concierge","to":"lookup-order"}
+{"t":"edge","id":"concierge>adk.tools>web-search","kind":"adk.tools","from":"concierge","to":"web-search"}
+{"t":"edge","id":"courier>adk.auth_config>courier-oauth","kind":"adk.auth_config","from":"courier","to":"courier-oauth"}
+{"t":"edge","id":"diagnose>adk.model>flash","kind":"adk.model","from":"diagnose","to":"flash"}
+{"t":"edge","id":"diagnose>adk.tools>exit-loop","kind":"adk.tools","from":"diagnose","to":"exit-loop"}
+{"t":"edge","id":"diagnose>adk.tools>run-diagnostic","kind":"adk.tools","from":"diagnose","to":"run-diagnostic"}
+{"t":"edge","id":"evals>adk.evaluates>repair-concierge","kind":"adk.evaluates","from":"evals","to":"repair-concierge"}
+{"t":"edge","id":"gather>adk.edge>payout","kind":"adk.edge","from":"gather","to":"payout"}
+{"t":"edge","id":"gather>adk.sub_agents>labor-quote","kind":"adk.sub_agents","from":"gather","to":"labor-quote","props":{"order":2}}
+{"t":"edge","id":"gather>adk.sub_agents>parts-quote","kind":"adk.sub_agents","from":"gather","to":"parts-quote","props":{"order":1}}
+{"t":"edge","id":"labor-quote>adk.model>flash","kind":"adk.model","from":"labor-quote","to":"flash"}
+{"t":"edge","id":"labor-quote>adk.tools>labor-rates","kind":"adk.tools","from":"labor-quote","to":"labor-rates"}
+{"t":"edge","id":"parts-quote>adk.model>flash","kind":"adk.model","from":"parts-quote","to":"flash"}
+{"t":"edge","id":"parts-quote>adk.tools>parts-catalog","kind":"adk.tools","from":"parts-quote","to":"parts-catalog"}
+{"t":"edge","id":"payout>adk.model>claude","kind":"adk.model","from":"payout","to":"claude"}
+{"t":"edge","id":"payout>adk.tools>courier","kind":"adk.tools","from":"payout","to":"courier"}
+{"t":"edge","id":"payout>adk.tools>issue-refund","kind":"adk.tools","from":"payout","to":"issue-refund"}
+{"t":"edge","id":"payout>adk.tools>send-voucher","kind":"adk.tools","from":"payout","to":"send-voucher"}
+{"t":"edge","id":"photos>adk.edge>water-assessor","kind":"adk.edge","from":"photos","to":"water-assessor"}
+{"t":"edge","id":"repair-concierge>adk.plugins>logging","kind":"adk.plugins","from":"repair-concierge","to":"logging","props":{"order":1}}
+{"t":"edge","id":"repair-concierge>adk.plugins>retry","kind":"adk.plugins","from":"repair-concierge","to":"retry","props":{"order":2}}
+{"t":"edge","id":"repair-concierge>adk.root_agent>claim-flow","kind":"adk.root_agent","from":"repair-concierge","to":"claim-flow"}
+{"t":"edge","id":"repair-concierge>adk.service>memory-bank","kind":"adk.service","from":"repair-concierge","to":"memory-bank"}
+{"t":"edge","id":"repair-concierge>adk.service>photos-store","kind":"adk.service","from":"repair-concierge","to":"photos-store"}
+{"t":"edge","id":"repair-concierge>adk.service>sessions","kind":"adk.service","from":"repair-concierge","to":"sessions","props":{"reliability:backoff":"exponential","reliability:retries":3,"reliability:timeout":"5s"}}
+{"t":"edge","id":"triage>adk.edge>battery-check","kind":"adk.edge","from":"triage","to":"battery-check","props":{"route":"BATTERY"}}
+{"t":"edge","id":"triage>adk.edge>gather","kind":"adk.edge","from":"triage","to":"gather","props":{"route":"SCREEN"}}
+{"t":"edge","id":"triage>adk.edge>photos","kind":"adk.edge","from":"triage","to":"photos","props":{"route":"WATER"}}
+{"t":"edge","id":"water-assessor>adk.edge>payout","kind":"adk.edge","from":"water-assessor","to":"payout"}
+{"t":"edge","id":"water-assessor>adk.model>pro","kind":"adk.model","from":"water-assessor","to":"pro"}
+{"t":"edge","id":"water-assessor>adk.sub_agents>fixit","kind":"adk.sub_agents","from":"water-assessor","to":"fixit"}
