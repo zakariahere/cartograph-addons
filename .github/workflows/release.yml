@@ -1,6 +1,6 @@
 name: Release
 
-# Publishes the five add-ons to npm. Push a tag v<version> on a commit of main once every
+# Publishes the six add-ons to npm. Push a tag v<version> on a commit of main once every
 # packages/*/package.json says <version>. NPM_TOKEN lives in the "npm" environment, which only
 # v* tags may use. A manual run only packs and checks.
 on:
@@ -32,7 +32,7 @@ jobs:
         run: |
           git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "the tagged commit is not on main"; exit 1; }
           tag="${GITHUB_REF_NAME#v}"
-          for p in kafka mongo cqrs agents adk; do
+          for p in kafka mongo cqrs agents adk langchain; do
             v=$(node -p "require('./packages/$p/package.json').version")
             [ "$v" = "$tag" ] || { echo "packages/$p is $v, the tag says $tag"; exit 1; }
           done

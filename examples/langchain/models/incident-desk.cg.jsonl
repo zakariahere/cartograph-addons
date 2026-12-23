@@ -1,0 +1,99 @@
+{"cartograph":1,"model":"incident-desk"}
+{"t":"group","id":"deep","name":"Deep agents"}
+{"t":"group","id":"files","name":"Files and permissions"}
+{"t":"group","id":"flow","name":"incident_flow (StateGraph)"}
+{"t":"group","id":"langsmith","name":"LangSmith"}
+{"t":"group","id":"models","name":"Models"}
+{"t":"group","id":"server","name":"Agent Server"}
+{"t":"group","id":"tools","name":"Tools"}
+{"t":"el","id":"announce","kind":"langchain.node","name":"announce","group":"flow","props":{"impl":"Tells everyone what happened","writes":"messages, status_page"}}
+{"t":"el","id":"approve","kind":"langchain.node","name":"approve","group":"flow","props":{"interrupt":"Roll back to the last good release?","writes":"decision"}}
+{"t":"el","id":"cap","kind":"langchain.middleware","name":"ModelCallLimitMiddleware","group":"deep","props":{"class":"ModelCallLimitMiddleware","run-limit":40}}
+{"t":"el","id":"close-minor","kind":"langchain.node","name":"close_minor","group":"flow","props":{"impl":"Answers and closes a minor alert","writes":"messages"}}
+{"t":"el","id":"code-historian","kind":"langchain.subagent","name":"code-historian","group":"deep","props":{"description":"Says which commits could have caused a symptom","system-prompt":"Name commits, not people."}}
+{"t":"el","id":"detective","kind":"langchain.deep_agent","name":"detective","group":"deep","props":{"interrupt-on":"restart-service","memory":"/memories/AGENTS.md","skills":"/skills/","system-prompt":"Find the cause of the incident from the findings. Keep notes in /memories/."}}
+{"t":"el","id":"fallback","kind":"langchain.middleware","name":"ModelFallbackMiddleware","group":"deep","props":{"class":"ModelFallbackMiddleware"}}
+{"t":"el","id":"git-log","kind":"langchain.tool","name":"git_log","group":"tools","props":{"effect":"read","handles-errors":true,"timeout":"10s"}}
+{"t":"el","id":"gpt","kind":"langchain.chat_model","name":"GPT","group":"models","props":{"model":"openai:gpt-6.1-sol","timeout":"60s"}}
+{"t":"el","id":"haiku","kind":"langchain.chat_model","name":"Claude Haiku","group":"models","props":{"model":"anthropic:claude-haiku-4-5","timeout":"20s"}}
+{"t":"el","id":"incident-desk","kind":"langchain.deployment","name":"incident-desk","group":"server","props":{"critical":true,"instances":3,"multitask-strategy":"interrupt","target":"standalone","users":"many"}}
+{"t":"el","id":"incident-flow","kind":"langchain.state_graph","name":"incident_flow","group":"flow","props":{"critical":true,"state":"messages:add_messages, alert, severity, plan, findings, decision"}}
+{"t":"el","id":"incident-index","kind":"langchain.vector_store","name":"Past incidents","group":"tools","props":{"class":"PGVector","embeddings":"openai:text-embedding-3-large","k":5}}
+{"t":"el","id":"intake","kind":"langchain.node","name":"intake","group":"flow","props":{"impl":"Reads the alert and grades it","writes":"alert, severity"}}
+{"t":"el","id":"investigate","kind":"langchain.node","name":"investigate","group":"flow","props":{"async":true,"impl":"Checks one service's metrics","max-attempts":3,"timeout":"60s","writes":"findings"}}
+{"t":"el","id":"log-diver","kind":"langchain.subagent","name":"log-diver","group":"deep","props":{"description":"Reads the logs of one service around a point in time","system-prompt":"Quote the lines that matter."}}
+{"t":"el","id":"logs-mcp","kind":"langchain.mcp_adapter","name":"Logs MCP server","group":"tools","props":{"effect":"read","target":"https://logs.lumen-freight.example/mcp","tool-count":31}}
+{"t":"el","id":"memory","kind":"langchain.store","name":"Store (PostgreSQL)","group":"server","props":{"class":"agent-server"}}
+{"t":"el","id":"metrics","kind":"langchain.tool","name":"query_metrics","group":"tools","props":{"effect":"read","impl":"GET /metrics/query","timeout":"10s"}}
+{"t":"el","id":"no-secrets","kind":"langchain.permission","name":"No secrets","group":"files","props":{"mode":"deny","operations":"read","paths":"/scratch/secrets/**"}}
+{"t":"el","id":"page-oncall","kind":"langchain.tool","name":"page_oncall","group":"tools","props":{"effect":"irreversible","impl":"POST /pages","timeout":"5s"}}
+{"t":"el","id":"past-incidents","kind":"langchain.dataset","name":"past-incidents","group":"langsmith","props":{"examples":60}}
+{"t":"el","id":"plan-probes","kind":"langchain.node","name":"plan_probes","group":"flow","props":{"impl":"Lists the services to look at","writes":"plan"}}
+{"t":"el","id":"postmortem","kind":"langchain.deep_agent","name":"postmortem","group":"deep","props":{"response-format":"Postmortem","system-prompt":"Write a blameless postmortem."}}
+{"t":"el","id":"prod-traces","kind":"langchain.tracing_project","name":"incident-desk-prod","group":"langsmith","props":{"masking":"anonymizer"}}
+{"t":"el","id":"publish-doc","kind":"langchain.tool","name":"publish_doc","group":"tools","props":{"effect":"write","idempotent":true,"impl":"PUT /docs/{id}","timeout":"10s"}}
+{"t":"el","id":"remediate","kind":"langchain.node","name":"remediate","group":"flow","props":{"impl":"Rolls the release back","max-attempts":3,"writes":"messages"}}
+{"t":"el","id":"restart-service","kind":"langchain.tool","name":"restart_service","group":"tools","props":{"effect":"irreversible","impl":"POST /services/{name}/restart","timeout":"30s"}}
+{"t":"el","id":"retry-tools","kind":"langchain.middleware","name":"ToolRetryMiddleware","group":"deep","props":{"class":"ToolRetryMiddleware","max-retries":2}}
+{"t":"el","id":"rollback","kind":"langchain.tool","name":"rollback_release","group":"tools","props":{"critical":true,"effect":"irreversible","impl":"POST /releases/{id}/rollback","timeout":"2m"}}
+{"t":"el","id":"root-cause-match","kind":"langchain.evaluator","name":"root_cause_match","group":"langsmith","props":{"feedback-key":"root_cause","needs-reference":true,"type":"llm-as-judge"}}
+{"t":"el","id":"runbooks","kind":"langchain.backend","name":"Runbooks","group":"files","props":{"class":"StoreBackend","namespace":"org"}}
+{"t":"el","id":"runbooks-locked","kind":"langchain.permission","name":"Runbooks are read-only","group":"files","props":{"mode":"deny","operations":"write","paths":"/runbooks/**"}}
+{"t":"el","id":"scratch","kind":"langchain.backend","name":"Scratch files","group":"files","props":{"class":"StateBackend"}}
+{"t":"el","id":"search-incidents","kind":"langchain.tool","name":"search_incidents","group":"tools","props":{"effect":"read","impl":"Past incidents that look like this one","timeout":"3s"}}
+{"t":"el","id":"sonnet","kind":"langchain.chat_model","name":"Claude Sonnet","group":"models","props":{"max-retries":3,"model":"anthropic:claude-sonnet-5","timeout":"60s"}}
+{"t":"el","id":"team-memory","kind":"langchain.backend","name":"Team memory","group":"files","props":{"class":"StoreBackend","namespace":"org"}}
+{"t":"el","id":"threads","kind":"langchain.checkpointer","name":"Threads (PostgreSQL)","group":"server","props":{"class":"agent-server"}}
+{"t":"el","id":"tone","kind":"langchain.evaluator","name":"calm_tone","group":"langsmith","props":{"feedback-key":"tone","sampling-rate":0.2,"type":"llm-as-judge"}}
+{"t":"el","id":"workspace","kind":"langchain.backend","name":"CompositeBackend","group":"files","props":{"class":"CompositeBackend"}}
+{"t":"el","id":"write-up","kind":"langchain.async_subagent","name":"write-up","group":"deep","props":{"description":"Writes the postmortem in the background"}}
+{"t":"edge","id":"announce>langchain.end>incident-flow","kind":"langchain.end","from":"announce","to":"incident-flow"}
+{"t":"edge","id":"announce>langchain.model>haiku","kind":"langchain.model","from":"announce","to":"haiku"}
+{"t":"edge","id":"approve>langchain.conditional_edge>detective","kind":"langchain.conditional_edge","from":"approve","to":"detective","props":{"route":"keep looking"}}
+{"t":"edge","id":"approve>langchain.conditional_edge>remediate","kind":"langchain.conditional_edge","from":"approve","to":"remediate","props":{"route":"approved"}}
+{"t":"edge","id":"close-minor>langchain.end>incident-flow","kind":"langchain.end","from":"close-minor","to":"incident-flow"}
+{"t":"edge","id":"code-historian>langchain.permissions>no-secrets","kind":"langchain.permissions","from":"code-historian","to":"no-secrets","props":{"order":1}}
+{"t":"edge","id":"code-historian>langchain.tools>git-log","kind":"langchain.tools","from":"code-historian","to":"git-log"}
+{"t":"edge","id":"detective>langchain.edge>approve","kind":"langchain.edge","from":"detective","to":"approve"}
+{"t":"edge","id":"detective>langchain.model>sonnet","kind":"langchain.model","from":"detective","to":"sonnet"}
+{"t":"edge","id":"detective>langchain.permissions>runbooks-locked","kind":"langchain.permissions","from":"detective","to":"runbooks-locked","props":{"order":1}}
+{"t":"edge","id":"detective>langchain.subagents>code-historian","kind":"langchain.subagents","from":"detective","to":"code-historian"}
+{"t":"edge","id":"detective>langchain.subagents>log-diver","kind":"langchain.subagents","from":"detective","to":"log-diver"}
+{"t":"edge","id":"detective>langchain.subagents>write-up","kind":"langchain.subagents","from":"detective","to":"write-up"}
+{"t":"edge","id":"detective>langchain.tools>page-oncall","kind":"langchain.tools","from":"detective","to":"page-oncall"}
+{"t":"edge","id":"detective>langchain.tools>restart-service","kind":"langchain.tools","from":"detective","to":"restart-service"}
+{"t":"edge","id":"detective>langchain.tools>search-incidents","kind":"langchain.tools","from":"detective","to":"search-incidents"}
+{"t":"edge","id":"detective>langchain.uses_backend>workspace","kind":"langchain.uses_backend","from":"detective","to":"workspace"}
+{"t":"edge","id":"detective>langchain.uses_middleware>fallback","kind":"langchain.uses_middleware","from":"detective","to":"fallback","props":{"order":1}}
+{"t":"edge","id":"detective>langchain.uses_middleware>retry-tools","kind":"langchain.uses_middleware","from":"detective","to":"retry-tools","props":{"order":2}}
+{"t":"edge","id":"fallback>langchain.model>gpt","kind":"langchain.model","from":"fallback","to":"gpt"}
+{"t":"edge","id":"incident-desk>langchain.graphs>incident-flow","kind":"langchain.graphs","from":"incident-desk","to":"incident-flow"}
+{"t":"edge","id":"incident-desk>langchain.graphs>postmortem","kind":"langchain.graphs","from":"incident-desk","to":"postmortem"}
+{"t":"edge","id":"incident-desk>langchain.persistence>memory","kind":"langchain.persistence","from":"incident-desk","to":"memory"}
+{"t":"edge","id":"incident-desk>langchain.persistence>threads","kind":"langchain.persistence","from":"incident-desk","to":"threads","props":{"reliability:backoff":"exponential","reliability:retries":3,"reliability:timeout":"5s"}}
+{"t":"edge","id":"incident-desk>langchain.traces_to>prod-traces","kind":"langchain.traces_to","from":"incident-desk","to":"prod-traces"}
+{"t":"edge","id":"incident-flow>langchain.start>intake","kind":"langchain.start","from":"incident-flow","to":"intake"}
+{"t":"edge","id":"intake>langchain.conditional_edge>close-minor","kind":"langchain.conditional_edge","from":"intake","to":"close-minor","props":{"route":"minor"}}
+{"t":"edge","id":"intake>langchain.conditional_edge>plan-probes","kind":"langchain.conditional_edge","from":"intake","to":"plan-probes","props":{"route":"major"}}
+{"t":"edge","id":"intake>langchain.model>haiku","kind":"langchain.model","from":"intake","to":"haiku"}
+{"t":"edge","id":"investigate>langchain.edge>detective","kind":"langchain.edge","from":"investigate","to":"detective"}
+{"t":"edge","id":"investigate>langchain.tools>metrics","kind":"langchain.tools","from":"investigate","to":"metrics"}
+{"t":"edge","id":"log-diver>langchain.model>haiku","kind":"langchain.model","from":"log-diver","to":"haiku"}
+{"t":"edge","id":"log-diver>langchain.tools>logs-mcp","kind":"langchain.tools","from":"log-diver","to":"logs-mcp"}
+{"t":"edge","id":"past-incidents>langchain.evaluators>root-cause-match","kind":"langchain.evaluators","from":"past-incidents","to":"root-cause-match"}
+{"t":"edge","id":"past-incidents>langchain.experiment>incident-flow","kind":"langchain.experiment","from":"past-incidents","to":"incident-flow"}
+{"t":"edge","id":"plan-probes>langchain.send>investigate","kind":"langchain.send","from":"plan-probes","to":"investigate"}
+{"t":"edge","id":"postmortem>langchain.model>sonnet","kind":"langchain.model","from":"postmortem","to":"sonnet"}
+{"t":"edge","id":"postmortem>langchain.tools>publish-doc","kind":"langchain.tools","from":"postmortem","to":"publish-doc"}
+{"t":"edge","id":"postmortem>langchain.uses_middleware>cap","kind":"langchain.uses_middleware","from":"postmortem","to":"cap"}
+{"t":"edge","id":"prod-traces>langchain.evaluators>root-cause-match","kind":"langchain.evaluators","from":"prod-traces","to":"root-cause-match"}
+{"t":"edge","id":"prod-traces>langchain.evaluators>tone","kind":"langchain.evaluators","from":"prod-traces","to":"tone"}
+{"t":"edge","id":"remediate>langchain.edge>announce","kind":"langchain.edge","from":"remediate","to":"announce"}
+{"t":"edge","id":"remediate>langchain.tools>rollback","kind":"langchain.tools","from":"remediate","to":"rollback"}
+{"t":"edge","id":"root-cause-match>langchain.model>sonnet","kind":"langchain.model","from":"root-cause-match","to":"sonnet"}
+{"t":"edge","id":"search-incidents>langchain.retriever>incident-index","kind":"langchain.retriever","from":"search-incidents","to":"incident-index"}
+{"t":"edge","id":"tone>langchain.model>haiku","kind":"langchain.model","from":"tone","to":"haiku"}
+{"t":"edge","id":"workspace>langchain.routes>runbooks","kind":"langchain.routes","from":"workspace","to":"runbooks","props":{"prefix":"/runbooks/"}}
+{"t":"edge","id":"workspace>langchain.routes>scratch","kind":"langchain.routes","from":"workspace","to":"scratch","props":{"default":true}}
+{"t":"edge","id":"workspace>langchain.routes>team-memory","kind":"langchain.routes","from":"workspace","to":"team-memory","props":{"prefix":"/memories/"}}
+{"t":"edge","id":"write-up>langchain.runnable>postmortem","kind":"langchain.runnable","from":"write-up","to":"postmortem"}
