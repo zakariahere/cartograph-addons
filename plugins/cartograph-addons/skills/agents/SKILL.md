@@ -9,7 +9,8 @@ Draw decisions, not boxes. An agent without a pattern, a cap and an effect on ea
 design yet.
 
 This skill is for the vendor-neutral `agents` add-on. When the agents are built on Google's Agent
-Development Kit, use the `adk` add-on and the `adk-design` skill instead: its kinds are ADK's classes.
+Development Kit, use the `adk` add-on and the `adk-design` skill instead: its kinds are ADK's classes. On LangChain, LangGraph
+or Deep Agents, use the `langchain` add-on and `langchain-design`, for the same reason.
 
 1. Read with `model_outline` first. Pick each agent's `pattern` on purpose: `react` when each step
    depends on the last observation, `rewoo` when the steps can be planned up front (2 LLM calls

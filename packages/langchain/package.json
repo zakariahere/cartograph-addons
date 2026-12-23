@@ -1,0 +1,47 @@
+{
+  "name": "@cartograph/addon-langchain",
+  "version": "0.1.0",
+  "description": "LangChain, LangGraph, Deep Agents and LangSmith for Cartograph, in their own words: agents, StateGraphs, nodes and routes, deep agents with subagents, backends and permissions, middleware, checkpointers and stores, Agent Server deployments, tracing and evaluation, with twenty-six rules, a Python export and a reliability lens adapter.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zakariahere/cartograph-addons.git",
+    "directory": "packages/langchain"
+  },
+  "homepage": "https://github.com/zakariahere/cartograph-addons/tree/main/packages/langchain#readme",
+  "keywords": [
+    "cartograph",
+    "cartograph-addon",
+    "software-design",
+    "architecture",
+    "agents",
+    "langchain",
+    "langgraph",
+    "langsmith",
+    "deepagents"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@cartograph/core": "^0.1.0",
+    "zod": "^4.6.7"
+  }
+}

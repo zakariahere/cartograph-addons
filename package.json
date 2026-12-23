@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Cartograph's domain add-ons: Kafka, MongoDB, CQRS and AI agent systems, each an npm package the Cartograph server loads by name.",
+  "description": "Cartograph's domain add-ons: Kafka, MongoDB, CQRS, AI agent systems, Google ADK and LangChain, each an npm package the Cartograph server loads by name.",
   "license": "Apache-2.0",
   "workspaces": [
     "packages/*"

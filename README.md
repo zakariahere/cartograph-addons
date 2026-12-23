@@ -12,6 +12,7 @@ lens.
 | [`@cartograph/addon-cqrs`](packages/cqrs) | `cqrs` | the event-storming kinds, bridges to channels and stores; 10 rules; `cqrs_trace` |
 | [`@cartograph/addon-agents`](packages/agents) | `agents` | agents by pattern, models, tools, MCP servers, A2A, memory, evals, tracing; 18 rules; `agents_budget` |
 | [`@cartograph/addon-adk`](packages/adk) | `adk` | Google ADK 2.x in its own words: App, LlmAgent, Workflow graphs, tools and toolsets, A2A, sessions, state, memory; 16 rules; `adk_python` |
+| [`@cartograph/addon-langchain`](packages/langchain) | `langchain` | LangChain, LangGraph, Deep Agents and LangSmith in their own words: agents, StateGraphs, subagents, backends, middleware, persistence, Agent Server, evals; 26 rules; `langchain_python` |
 
 None of them imports another. They meet only in a workspace's `cartograph.json`, which says which
 add-ons a workspace uses and how they connect:
@@ -37,8 +38,8 @@ The server loads add-on `<id>` from the package `@cartograph/addon-<id>`. Give a
 in [add-on-packages.md](https://github.com/zakariahere/cartograph/blob/main/docs/add-on-packages.md).
 
 Design notes: [CQRS and MongoDB](docs/cqrs-and-mongo.md), [AI agent systems](docs/agent-design.md),
-[Google ADK](docs/adk.md). [`examples/adk`](examples/adk) is a workspace with an ADK sample to open
-in the live view.
+[Google ADK](docs/adk.md), [the LangChain family](docs/langchain.md). [`examples/adk`](examples/adk)
+and [`examples/langchain`](examples/langchain) are workspaces with a sample to open in the live view.
 
 ## Claude Code skills
 
@@ -69,7 +70,7 @@ core and one zod, so an `OpError` thrown by an add-on is still an `OpError` to t
 
 Set every `packages/*/package.json` to the new version, merge to main, then push a tag
 `v<version>` on that commit. The release workflow checks the commit is on main and the versions
-match, then publishes the five packages with npm provenance from the `npm` environment.
+match, then publishes the six packages with npm provenance from the `npm` environment.
 
 ## License
 

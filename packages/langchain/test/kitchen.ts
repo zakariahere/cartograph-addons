@@ -1,0 +1,73 @@
+import type { Op } from "@cartograph/core";
+import { agent, base, deep, link, put } from "./helpers.ts";
+
+/** What the sample leaves out: handoffs, wrapped agents, compiled and remote graphs, every kind of middleware argument. */
+export const kitchen: Op[] = [
+  ...base,
+  put("gemini", "chat_model", { model: "google_genai:gemini-4-hydrogen", "max-retries": 0 }),
+  put("desk", "state_graph", { state: "messages:add_messages, notes:operator.add, tier:keep_first", "recursion-limit": 60 }),
+  ...agent("sales", { "system-prompt": 'Sell, and say "please".', "response-format": "Offer" }),
+  ...agent("support", { "recursion-limit": 25 }),
+  put("sort", "node", { writes: "tier", "error-handler": true, "max-attempts": 2, async: true, timeout: "1500ms" }),
+  put("wrap-up", "node", { writes: "notes", defer: true, interrupt: "Close the ticket?" }),
+  put("partner", "remote_graph", { "graph-id": "returns", url: "https://returns.example" }),
+  link("desk", "start", "sort", { route: "new" }),
+  link("desk", "start", "support", { route: "back again" }),
+  link("sort", "goto", "sales"),
+  link("sort", "goto", "support"),
+  link("sort", "end", "desk"),
+  link("sales", "goto", "support"),
+  link("support", "goto", "sales"),
+  link("support", "conditional_edge", "partner", { route: "return" }),
+  link("support", "conditional_edge", "wrap-up", { route: "done" }),
+  link("partner", "edge", "wrap-up"),
+  link("sales", "end", "desk"),
+
+  // Agents: one of each middleware the export writes with arguments.
+  put("pay", "tool", { effect: "irreversible", interrupt: true, impl: 'POST /pay with """quotes"""' }),
+  put("ask-analyst", "tool", { effect: "read", "return-direct": true }),
+  ...deep("analyst", { "interrupt-on": "pay" }),
+  link("ask-analyst", "runnable", "analyst"),
+  link("sales", "tools", "pay"),
+  link("sales", "tools", "ask-analyst"),
+  link("support", "tools", "lookup"),
+  ...(
+    [
+      ["hitl", { class: "HumanInTheLoopMiddleware", "interrupt-on": "pay" }],
+      ["errors", { class: "ToolErrorMiddleware", tools: "ask-analyst" }],
+      ["retry", { class: "ToolRetryMiddleware", tools: "ask-analyst", "on-failure": "error" }],
+      ["model-retry", { class: "ModelRetryMiddleware", "max-retries": 4 }],
+      ["tool-cap", { class: "ToolCallLimitMiddleware", tools: "pay, ask-analyst", "run-limit": 3 }],
+      ["cap", { class: "ModelCallLimitMiddleware", "run-limit": 20, "thread-limit": 200 }],
+      ["pii", { class: "PIIMiddleware", "pii-type": "credit_card", strategy: "mask" }],
+      ["summary", { class: "SummarizationMiddleware" }],
+      ["guard", { class: "custom", name: "BudgetGuard", "guards-tools": true }],
+      ["picker", { class: "ToolSearchMiddleware" }],
+      ["refusal", { class: "ModelRefusalMiddleware" }],
+    ] as const
+  ).flatMap(([id, props], i) => [put(id, "middleware", props), link("sales", "uses_middleware", id, { order: i + 1 })]),
+  put("shell", "middleware", { class: "ShellToolMiddleware", "execution-policy": "DockerExecutionPolicy" }),
+  link("support", "uses_middleware", "shell"),
+
+  // Deep agent: a compiled graph and a fork as subagents, files on disk and in a store.
+  put("tidy", "state_graph", { state: "messages:add_messages" }),
+  put("tidy-up", "node", { writes: "messages" }),
+  link("tidy", "start", "tidy-up"),
+  put("tidier", "compiled_subagent", { description: "Tidies the notes" }),
+  link("tidier", "runnable", "tidy"),
+  put("twin", "subagent", { description: "Thinks it through again", mode: "fork" }),
+  put("far", "async_subagent", { description: "Runs elsewhere", "graph-id": "far", url: "https://far.example" }),
+  link("analyst", "subagents", "tidier"),
+  link("analyst", "subagents", "twin"),
+  link("analyst", "subagents", "far"),
+  put("files", "backend", { class: "CompositeBackend" }),
+  put("disk", "backend", { class: "FilesystemBackend", "root-dir": "./work" }),
+  put("mine", "backend", { class: "StoreBackend", namespace: "user" }),
+  link("files", "routes", "disk", { default: true }),
+  link("files", "routes", "mine", { prefix: "/me/" }),
+  link("analyst", "uses_backend", "files"),
+  put("saver", "checkpointer", { class: "InMemorySaver" }),
+  put("shelf", "store", { class: "InMemoryStore" }),
+  link("desk", "persistence", "saver"),
+  link("desk", "persistence", "shelf"),
+];
